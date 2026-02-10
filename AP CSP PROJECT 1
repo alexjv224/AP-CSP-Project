@@ -1,0 +1,98 @@
+import turtle
+import random
+import time
+
+# --- Setup ---
+screen = turtle.Screen()
+screen.setup(600, 450)
+screen.bgcolor("#9400D3") 
+screen.tracer(0) # Required for smooth animation
+
+artist = turtle.Turtle()
+artist.hideturtle()
+
+# Pre-set star positions so they stay in one spot while twinkling
+star_positions = [(random.randint(-280, 80), random.randint(50, 200)) for _ in range(15)]
+
+# Bird starting positions
+birds = [[-20, 100], [40, 110], [100, 90]]
+
+def draw_grass():
+    artist.penup()
+    artist.goto(-300, -100)
+    artist.setheading(0)
+    artist.color("#228B22") 
+    artist.begin_fill()
+    for _ in range(2):
+        artist.forward(600)
+        artist.right(90)
+        artist.forward(150)
+        artist.right(90)
+    artist.end_fill()
+
+def draw_sun(x, y):
+    artist.penup()
+    artist.goto(x, y - 40)
+    artist.setheading(0)
+    artist.color("yellow")
+    artist.begin_fill()
+    for _ in range(12): # Iteration
+        artist.forward(100)
+        artist.left(150)
+        artist.forward(100)
+        artist.left(60)
+    artist.end_fill()
+    artist.goto(x, y - 40)
+    artist.begin_fill()
+    artist.circle(40)
+    artist.end_fill()
+
+def draw_bird(x, y):
+    artist.penup()
+    artist.goto(x, y)
+    artist.setheading(-45)
+    artist.color("black")
+    artist.pendown()
+    artist.circle(15, 90) 
+    artist.setheading(-45)
+    artist.circle(15, 90) 
+    artist.penup()
+
+def draw_star(x, y, size):
+    artist.penup()
+    artist.goto(x, y)
+    artist.setheading(0)
+    artist.color("white")
+    artist.begin_fill()
+    for _ in range(5):
+        artist.forward(size)
+        artist.right(144)
+    artist.end_fill()
+
+# --- Animation Loop ---
+running = True
+while running:
+    try:
+        artist.clear()
+        
+        draw_grass()
+        draw_sun(200, 150)
+        
+        # Movement Logic: Birds fly to the left
+        for bird in birds:
+            draw_bird(bird[0], bird[1])
+            bird[0] -= 2 # Move left
+            if bird[0] < -320: # Conditional: Reset bird to right side
+                bird[0] = 320
+
+        # Twinkle Logic: Iteration and Conditionals
+        for pos in star_positions:
+            if random.random() > 0.2: # 80% chance to be visible
+                size = random.randint(4, 10)
+                draw_star(pos[0], pos[1], size)
+        
+        screen.update()
+        time.sleep(0.05) # Small delay to prevent crashing
+        
+    except turtle.Terminator:
+        running = False # Cleanly exit if the window is closed
